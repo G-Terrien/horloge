@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Horloge d'épreuve — Baccalauréat</title>
+<!-- ============================================================
+     Horloge numérique projetable pour évaluations / examens.
+     Fichier autonome : aucun serveur, aucune dépendance externe
+     obligatoire (polices Google Fonts avec repli serif local).
+     Préférences sauvegardées dans localStorage.
+     ============================================================ -->
+<style>
+/* ---------- Polices : esthétique LaTeX (Latin Modern-like) ---------- */
+@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=STIX+Two+Text:wght@400;500;600&display=swap');
+
+/* ---------- Variables de la charte « Préambule LaTeX » ---------- */
+:root{
+  /* Mode clair : papier blanc cassé, noir profond */
+  --bg:#fcfcfc;
+  --fg:#111111;
+  --muted:#555555;
+  --rule:#c8c8c8;
+  --box-bg:#ffffff;
+  --box-border:#999999;
+  --accent:#7a0000; /* bordeaux discret, esprit couverture de sujet */
+  --shadow:rgba(0,0,0,.12);
+}
+html[data-theme="dark"]{
+  /* Mode sombre : anthracite doux, blanc cassé (anti-éblouissement) */
+  --bg:#18181b;
+  --fg:#f4f4f5;
+  --muted:#a1a1aa;
+  --rule:#3f3f46;
+  --box-bg:#1f1f23;
+  --box-border:#52525b;
+  --accent:#e4b6b6;
+  --shadow:rgba(0,0,0,.5);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  font-family:'EB Garamond','STIX Two Text',Georgia,serif;
+  background:var(--bg);
+  color:var(--fg);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  transition:background .25s ease,color .25s ease;
+  padding:1.2rem 2rem 2rem;
+}
+
+/* ---------- En-tête façon préambule de sujet ---------- */
+header.masthead{
+  text-align:center;
+  border-bottom:1px solid var(--rule);
+  padding-bottom:.6rem;
+  margin-bottom:1.4rem;
+}
+header.masthead .lycee{font-variant:small-caps;letter-spacing:.08em;font-size:1.05rem}
+header.masthead h1{
+  font-family:'STIX Two Text','EB Garamond',Georgia,serif;
+  font-weight:600;
+  font-size:clamp(1.2rem,2.6vw,1.8rem);
+  margin-top:.15rem;
+}
+header.masthead .epreuve-info{color:var(--muted);font-style:italic;font-size:.95rem;margin-top:.2rem}
+
+/* ---------- Filet double fin (espace 1mm/3mm du préambule LaTeX) ---------- */
+hr.filet{
+  border:none;
+  border-top:1px solid var(--rule);
+  margin:.5rem 0 1.2rem;
+}
+
+/* ---------- Horloge principale ---------- */
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
+.clock{
+  font-family:'STIX Two Text','EB Garamond',Georgia,serif;
+  font-variant-numeric:tabular-nums; /* chiffres tabulaires : pas de saut */
+  font-weight:500;
+  font-size:clamp(6rem,26vw,19rem);
+  line-height:1;
+  letter-spacing:.02em;
+  user-select:none;
+  white-space:nowrap;
+}
+.clock .sec{
+  font-size:.45em;
+  color:var(--muted);
+}
+.horaires{
+  margin-top:1rem;
+  color:var(--muted);
+  font-size:clamp(1rem,2.2vw,1.5rem);
+  font-style:italic;
+}
+.horaires b{color:var(--fg);font-style:normal;font-variant-numeric:tabular-nums}
+
+/* ---------- Encadrés type tcolorbox / théorème ---------- */
+.modules{max-width:1100px;width:100%;margin:1.8rem auto 0;display:flex;flex-direction:column;gap:1.2rem}
+.tbox{
+  border:1px solid var(--box-border);
+  background:var(--box-bg);
+  padding:1rem 1.4rem;
+  box-shadow:0 1px 3px var(--shadow);
+}
+.tbox > .tbox-title{
+  font-variant:small-caps;
+  letter-spacing:.05em;
+  font-weight:600;
+  border-bottom:1px solid var(--rule);
+  padding-bottom:.35rem;
+  margin-bottom:.7rem;
+  font-size:1.1rem;
+}
+.tbox ul{list-style-position:inside;line-height:1.7}
+
+/* Schéma d'en-tête de copie */
+.copie-schema{
+  display:flex;
+  gap:1.5rem;
+  flex-wrap:wrap;
+  align-items:flex-start;
+}
+.copie-visuel{
+  border:1px solid var(--box-border);
+  background:var(--bg);
+  padding:1rem 1.2rem;
+  min-width:250px;flex:0 0 260px;
+}
+.copie-visuel .ligne{border-bottom:1px solid var(--rule);padding:.3rem 0;font-size:.9rem;color:var(--muted)}
+.copie-visuel .ligne b{color:var(--fg);font-weight:500}
+.copie-visuel .coin{
+  margin-top:.6rem;font-size:.8rem;color:var(--muted);font-style:italic;
+  border-top:1px dashed var(--rule);padding-top:.4rem;
+}
+
+/* ---------- Boutons flottants (haut droite) ---------- */
+.toolbar{position:fixed;top:.8rem;right:1rem;display:flex;gap:.5rem;z-index:50}
+.btn{
+  background:var(--box-bg);
+  color:var(--fg);
+  border:1px solid var(--box-border);
+  border-radius:4px;
+  width:2.4rem;height:2.4rem;
+  font-size:1.1rem;
+  cursor:pointer;
+  line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:background .2s;
+}
+.btn:hover{background:var(--rule)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+/* ---------- Panneau de réglages escamotable ---------- */
+#panel{
+  position:fixed;top:0;right:0;
+  height:100vh;width:min(420px,95vw);
+  background:var(--box-bg);
+  border-left:1px solid var(--box-border);
+  box-shadow:-4px 0 14px var(--shadow);
+  padding:1.2rem 1.4rem;
+  overflow-y:auto;
+  transform:translateX(105%);
+  transition:transform .25s ease;
+  z-index:100;
+}
+#panel.open{transform:translateX(0)}
+#panel h2{
+  font-variant:small-caps;letter-spacing:.05em;font-weight:600;
+  border-bottom:1px solid var(--rule);padding-bottom:.3rem;margin-bottom:.9rem;font-size:1.2rem;
+}
+#panel fieldset{border:none;margin-bottom:1.1rem}
+#panel legend{font-variant:small-caps;font-weight:600;margin-bottom:.4rem;font-size:1rem}
+#panel label{display:block;margin:.35rem 0;line-height:1.5}
+#panel input[type="text"],#panel input[type="time"],#panel textarea{
+  width:100%;
+  font-family:inherit;font-size:.95rem;
+  background:var(--bg);color:var(--fg);
+  border:1px solid var(--box-border);border-radius:3px;
+  padding:.35rem .5rem;
+}
+#panel textarea{min-height:120px;resize:vertical}
+#panel .hint{color:var(--muted);font-size:.85rem;font-style:italic}
+#panel .quick{display:flex;flex-wrap:wrap;gap:.35rem;margin:.5rem 0}
+#panel .quick button{
+  font-family:inherit;font-size:.8rem;
+  background:var(--bg);color:var(--fg);
+  border:1px solid var(--box-border);border-radius:3px;
+  padding:.2rem .55rem;cursor:pointer;
+}
+#panel .quick button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+#panelClose{position:absolute;top:.8rem;right:.8rem}
+
+/* ---------- Pied de page ---------- */
+footer{
+  text-align:center;color:var(--muted);
+  border-top:1px solid var(--rule);
+  margin-top:1.6rem;padding-top:.5rem;
+  font-size:.85rem;font-style:italic;
+}
+
+/* ---------- Responsive : projecteurs 16:9 et 4:3 ---------- */
+@media (max-width:700px){
+  body{padding:.8rem 1rem}
+  .clock{font-size:clamp(4.5rem,20vw,10rem)}
+}
+@media (orientation:portrait) and (max-height:600px){
+  .modules{display:none !important} /* on priorise l'horloge sur petits écrans */
+}
+</style>
+</head>
+<body>
+
+<!-- ===== Barre d'outils discrète ===== -->
+<div class="toolbar" role="toolbar" aria-label="Réglages de l'affichage">
+  <button class="btn" id="btnTheme" title="Basculer mode clair / sombre" aria-label="Mode clair ou sombre">◐</button>
+  <button class="btn" id="btnFull"  title="Plein écran" aria-label="Plein écran">⛶</button>
+  <button class="btn" id="btnGear"  title="Réglages" aria-label="Réglages" aria-expanded="false">⚙</button>
+</div>
+
+<!-- ===== Préambule façon sujet LaTeX ===== -->
+<header class="masthead">
+  <div class="lycee" id="lyceeName">Session d'examen</div>
+  <h1>Épreuve en cours — Durée impartie</h1>
+  <div class="epreuve-info" id="epreuveInfo">Surveillez votre copie et votre temps.</div>
+</header>
+
+<main>
+  <!-- Horloge : HH:MM (et :SS si activé) -->
+  <div class="clock" id="clock" role="timer" aria-live="off">
+    <span id="h">--:--</span><span class="sec" id="s"></span>
+  </div>
+
+  <!-- Horaires de l'épreuve, affichés discrètement -->
+  <p class="horaires" id="horaires" hidden>Début : <b id="tStart">—</b> — Fin : <b id="tEnd">—</b></p>
+</main>
+
+<!-- ===== Modules cochables ===== -->
+<div class="modules" id="modules">
+
+  <!-- Module 1 : aide au remplissage de l'en-tête de copie -->
+  <section class="tbox" id="modEntete" hidden>
+    <div class="tbox-title">En-tête de votre copie — rappel</div>
+    <div class="copie-schema">
+      <div class="copie-visuel" aria-hidden="true">
+        <div class="ligne"><b>NOM</b> (en majuscules) : …</div>
+        <div class="ligne"><b>Prénom</b> : …</div>
+        <div class="ligne"><b>Date de naissance</b> : …</div>
+        <div class="ligne"><b>Série / Spécialité</b> : …</div>
+        <div class="ligne"><b>Épreuve</b> : …</div>
+        <div class="ligne"><b>Date</b> : …</div>
+        <div class="coin">⟿ Rabattre le coin anonymat après vérification.</div>
+      </div>
+      <ul>
+        <li>Écrire <strong>lisiblement et à l'encre</strong>.</li>
+        <li>Renseigner <strong>tous les champs</strong> de l'en-tête.</li>
+        <li><strong>Ne pas signer</strong> la copie (copies anonymes).</li>
+        <li><strong>Rabattre le coin anonymat</strong> si la copie en comporte un.</li>
+        <li>Numéroter les pages et les ranger dans l'ordre.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Module 2 : consignes et conseils, texte éditable par l'enseignant -->
+  <section class="tbox" id="modConsignes" hidden>
+    <div class="tbox-title">Consignes &amp; Conseils</div>
+    <ul id="consignesList"></ul>
+  </section>
+</div>
+
+<footer>La qualité de la rédaction et la clarté des raisonnements entrent pour une part importante dans l'appréciation des copies.</footer>
+
+<!-- ===== Panneau de réglages escamotable ===== -->
+<aside id="panel" aria-label="Panneau de réglages">
+  <button class="btn" id="panelClose" title="Fermer" aria-label="Fermer les réglages">✕</button>
+  <h2>Réglages</h2>
+
+  <fieldset>
+    <legend>Affichage de l'horloge</legend>
+    <label><input type="checkbox" id="optSec"> Afficher les secondes</label>
+    <label>Début de l'épreuve : <input type="time" id="inpStart"></label>
+    <label>Fin de l'épreuve : <input type="time" id="inpEnd"></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>En-tête de copie</legend>
+    <label><input type="checkbox" id="optEntete"> Afficher l'aide au remplissage de l'en-tête</label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Consignes &amp; Conseils</legend>
+    <label><input type="checkbox" id="optConsignes"> Afficher les consignes</label>
+    <p class="hint">Conseils rapides (cliquer pour basculer), puis texte libre ci-dessous :</p>
+    <div class="quick" id="quickBtns"></div>
+    <textarea id="inpConsignes" placeholder="Une consigne par ligne&#10;ex. : Calculatrice autorisée&#10;ex. : Numéroter les pages"></textarea>
+  </fieldset>
+
+  <fieldset>
+    <legend>Texte d'en-tête (optionnel)</legend>
+    <label>Nom de l'établissement / session : <input type="text" id="inpLycee" placeholder="Lycée … — Baccalauréat"></label>
+    <label>Épreuve affichée : <input type="text" id="inpEpreuve" placeholder="ex. : Mathématiques — spécialité"></label>
+  </fieldset>
+</aside>
+
+<script>
+/* ============================================================
+   État et persistance (localStorage)
+   ============================================================ */
+const LS_KEY = 'horloge-exam-prefs';
+
+const DEFAULTS = {
+  theme: 'light',
+  showSec: false,
+  start: '', end: '',
+  showEntete: false,
+  showConsignes: false,
+  consignesText: '',
+  lycee: '',
+  epreuve: ''
+};
+
+/* Charge les préférences sauvegardées, fusionnées sur les valeurs par défaut */
+function loadPrefs(){
+  try{
+    return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(LS_KEY) || '{}') };
+  }catch(e){ return { ...DEFAULTS }; }
+}
+function savePrefs(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(prefs)); }catch(e){ /* stockage indisponible : on ignore */ }
+}
+let prefs = loadPrefs();
+
+/* ============================================================
+   Références DOM
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const el = {
+  h: $('h'), s: $('s'),
+  horaires: $('horaires'), tStart: $('tStart'), tEnd: $('tEnd'),
+  modEntete: $('modEntete'), modConsignes: $('modConsignes'),
+  consignesList: $('consignesList'),
+  panel: $('panel'), btnGear: $('btnGear'), panelClose: $('panelClose'),
+  btnTheme: $('btnTheme'), btnFull: $('btnFull'),
+  optSec: $('optSec'), inpStart: $('inpStart'), inpEnd: $('inpEnd'),
+  optEntete: $('optEntete'), optConsignes: $('optConsignes'),
+  inpConsignes: $('inpConsignes'), quickBtns: $('quickBtns'),
+  inpLycee: $('inpLycee'), inpEpreuve: $('inpEpreuve'),
+  lyceeName: $('lyceeName'), epreuveInfo: $('epreuveInfo')
+};
+
+/* ============================================================
+   Horloge
+   ============================================================ */
+function tick(){
+  const now = new Date();
+  const p = n => String(n).padStart(2, '0');
+  el.h.textContent = p(now.getHours()) + ':' + p(now.getMinutes());
+  el.s.textContent = prefs.showSec ? ':' + p(now.getSeconds()) : '';
+  requestAnimationFrame(() => {});
+}
+setInterval(tick, 1000);
+tick();
+
+/* ============================================================
+   Application des préférences à l'interface
+   ============================================================ */
+function applyPrefs(){
+  document.documentElement.dataset.theme = prefs.theme;
+  el.optSec.checked = prefs.showSec;
+  el.inpStart.value = prefs.start;
+  el.inpEnd.value = prefs.end;
+  el.optEntete.checked = prefs.showEntete;
+  el.optConsignes.checked = prefs.showConsignes;
+  el.inpConsignes.value = prefs.consignesText;
+  el.inpLycee.value = prefs.lycee;
+  el.inpEpreuve.value = prefs.epreuve;
+
+  el.modEntete.hidden = !prefs.showEntete;
+  el.modConsignes.hidden = !prefs.showConsignes;
+
+  const hasTime = prefs.start !== '' || prefs.end !== '';
+  el.horaires.hidden = !hasTime;
+  el.tStart.textContent = prefs.start ? prefs.start.replace(':', 'h') : '—';
+  el.tEnd.textContent   = prefs.end   ? prefs.end.replace(':', 'h')   : '—';
+
+  el.lyceeName.textContent = prefs.lycee || 'Session d\'examen';
+  el.epreuveInfo.textContent = prefs.epreuve
+    ? 'Épreuve : ' + prefs.epreuve
+    : 'Surveillez votre copie et votre temps.';
+
+  renderConsignes();
+  tick();
+}
+
+/* Rendu de la liste des consignes (une par ligne) */
+function renderConsignes(){
+  el.consignesList.innerHTML = '';
+  prefs.consignesText.split('\n')
+    .map(l => l.trim()).filter(Boolean)
+    .forEach(l => {
+      const li = document.createElement('li');
+      li.textContent = l;
+      el.consignesList.appendChild(li);
+    });
+}
+
+/* ============================================================
+   Écouteurs : chaque modification est sauvegardée immédiatement
+   ============================================================ */
+function bind(elt, prop, transform){
+  elt.addEventListener('input', () => {
+    prefs[prop] = transform ? transform(elt) : elt.value;
+    savePrefs();
+    applyPrefs();
+  });
+}
+bind(el.optSec, 'showSec', c => c.checked);
+bind(el.inpStart, 'start');
+bind(el.inpEnd, 'end');
+bind(el.optEntete, 'showEntete', c => c.checked);
+bind(el.optConsignes, 'showConsignes', c => c.checked);
+bind(el.inpConsignes, 'consignesText');
+bind(el.inpLycee, 'lycee');
+bind(el.inpEpreuve, 'epreuve');
+
+/* ----- Mode clair / sombre ----- */
+el.btnTheme.addEventListener('click', () => {
+  prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
+  savePrefs();
+  applyPrefs();
+});
+
+/* ----- Plein écran ----- */
+el.btnFull.addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen().catch(() => {});
+});
+
+/* ----- Panneau escamotable ----- */
+function togglePanel(force){
+  const open = force !== undefined ? force : !el.panel.classList.contains('open');
+  el.panel.classList.toggle('open', open);
+  el.btnGear.setAttribute('aria-expanded', String(open));
+}
+el.btnGear.addEventListener('click', () => togglePanel());
+el.panelClose.addEventListener('click', () => togglePanel(false));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') togglePanel(false);
+});
+
+/* ----- Conseils rapides pré-remplis ----- */
+const QUICK = [
+  'Calculatrice autorisée',
+  'Calculatrice interdite',
+  'Brouillon fourni (non rendu)',
+  'Numéroter les pages',
+  'Soigner la rédaction',
+  'Rendre la copie même vierge'
+];
+QUICK.forEach(label => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = label;
+  b.addEventListener('click', () => {
+    const lines = prefs.consignesText.split('\n').map(l => l.trim()).filter(Boolean);
+    const i = lines.indexOf(label);
+    if (i >= 0) lines.splice(i, 1);       // déjà présente : on la retire
+    else lines.push(label);               // absente : on l'ajoute
+    prefs.consignesText = lines.join('\n');
+    savePrefs();
+    applyPrefs();
+  });
+  el.quickBtns.appendChild(b);
+});
+
+/* Marquage des boutons rapides déjà présents dans le texte */
+function refreshQuick(){
+  const lines = new Set(prefs.consignesText.split('\n').map(l => l.trim()));
+  el.quickBtns.querySelectorAll('button').forEach(b => {
+    b.setAttribute('aria-pressed', String(lines.has(b.textContent)));
+  });
+}
+const _apply = applyPrefs;
+applyPrefs = function(){ _apply(); refreshQuick(); };
+
+applyPrefs();
+</script>
+</body>
+</html>
