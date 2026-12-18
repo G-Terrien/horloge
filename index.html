@@ -98,13 +98,6 @@ header.fancy::after{
   font-weight:700;
   font-size:clamp(1.5rem,3.4vw,2.4rem);
 }
-.titlebox .author{
-  color:var(--mycyan);               /* \color{mycyan} G. Terrien */
-  font-weight:700;
-  font-size:clamp(1.1rem,2.2vw,1.5rem);
-  margin-top:.4rem;
-}
-.titlebox .year{color:var(--gray);margin-top:.15rem}
 .titlebox .epreuve-info{color:var(--muted);font-style:italic;font-size:.95rem;margin-top:.25rem}
 
 /* ---------- Horloge : au centre d'un tcolorbox « théorème » ---------- */
@@ -278,8 +271,6 @@ footer{
 <!-- ===== Page de titre : \MyTitle (tcolorbox jaune/cyan, arc 6mm, ombre) ===== -->
 <section class="titlebox">
   <h1>Épreuve en cours — Durée impartie</h1>
-  <div class="author">G. Terrien</div>
-  <div class="year" id="yearNow"></div>
   <div class="epreuve-info" id="epreuveInfo">Surveillez votre copie et votre temps.</div>
 </section>
 
@@ -413,11 +404,8 @@ const el = {
   optEntete: $('optEntete'), optConsignes: $('optConsignes'),
   inpConsignes: $('inpConsignes'), quickBtns: $('quickBtns'),
   inpTitre: $('inpTitre'), inpEpreuve: $('inpEpreuve'),
-  lheadTitle: $('lheadTitle'), epreuveInfo: $('epreuveInfo'), yearNow: $('yearNow')
+  lheadTitle: $('lheadTitle'), epreuveInfo: $('epreuveInfo')
 };
-
-/* Année affichée dans la page de titre (\the\year) */
-el.yearNow.textContent = new Date().getFullYear();
 
 /* ============================================================
    Horloge
