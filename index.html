@@ -156,11 +156,6 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 }
 .copie-visuel .ligne{border-bottom:1px solid var(--rule);padding:.3rem 0;font-size:.9rem;color:var(--muted)}
 .copie-visuel .ligne b{color:var(--fg);font-weight:500}
-.copie-visuel .coin{
-  margin-top:.6rem;font-size:.8rem;color:var(--muted);font-style:italic;
-  border-top:1px dashed var(--mycyan);padding-top:.4rem;
-}
-
 html[data-yellow="off"] .clockbox,
 html[data-yellow="off"] .tbox-yellow{
   background:var(--box-white);          /* variante « exercice » : colback=white */
@@ -232,14 +227,6 @@ html[data-yellow="off"] .tbox-yellow{
 }
 #panelClose{position:absolute;top:.8rem;right:.8rem}
 
-/* ---------- Pied de page ---------- */
-footer{
-  text-align:center;color:var(--muted);
-  border-top:1px solid var(--rule);
-  margin-top:1.6rem;padding-top:.5rem;
-  font-size:.85rem;font-style:italic;
-}
-
 /* ---------- Responsive : projecteurs 16:9 et 4:3 ---------- */
 @media (max-width:700px){
   body{padding:0 1rem 1rem}
@@ -283,7 +270,6 @@ footer{
         <div class="ligne"><b>Série / Spécialité</b> : …</div>
         <div class="ligne"><b>Épreuve</b> : …</div>
         <div class="ligne"><b>Date</b> : …</div>
-        <div class="coin">⟿ Rabattre le coin anonymat après vérification.</div>
       </div>
       <ul>
         <li>Écrire <strong>lisiblement et à l'encre</strong>.</li>
@@ -301,7 +287,6 @@ footer{
   </section>
 </div>
 
-<footer>La qualité de la rédaction et la clarté des raisonnements entrent pour une part importante dans l'appréciation des copies.</footer>
 
 <!-- ===== Barre d'outils discrète ===== -->
 <div class="toolbar" role="toolbar" aria-label="Réglages de l'affichage">
