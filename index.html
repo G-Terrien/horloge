@@ -254,7 +254,7 @@ footer{
   <span class="lhead">Épreuve en cours — Durée impartie</span>
   <span class="rhead">HDO Terrien</span>
 </header>
-<p class="epreuve-info" id="epreuveInfo">Surveillez votre copie et votre temps.</p>
+<p class="epreuve-info" id="epreuveInfo" hidden></p>
 
 <main>
   <!-- Horloge dans un tcolorbox « théorème » (fond myyellow, cadre mycyan) -->
@@ -421,9 +421,10 @@ function applyPrefs(){
   el.tStart.textContent = prefs.start ? prefs.start.replace(':', 'h') : '—';
   el.tEnd.textContent   = prefs.end   ? prefs.end.replace(':', 'h')   : '—';
 
+  el.epreuveInfo.hidden = !prefs.epreuve;
   el.epreuveInfo.textContent = prefs.epreuve
     ? 'Épreuve : ' + prefs.epreuve
-    : 'Surveillez votre copie et votre temps.';
+    : '';
 
   renderConsignes();
   tick();
