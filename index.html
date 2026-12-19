@@ -81,24 +81,12 @@ header.fancy::after{
   content:"";display:block;position:absolute;
 }
 
-/* ---------- Page de titre : tcolorbox \MyTitle ---------- */
-.titlebox{
-  width:min(80%,860px);
-  margin:1.6rem auto 1.2rem;
-  background:var(--myyellow);
-  border:2px solid var(--mycyan);
-  border-radius:6mm;                 /* arc=6mm */
-  box-shadow:6px 6px 10px var(--shadow); /* drop shadow=gray!50 */
-  padding:1.2rem 1.6rem 1rem;
-  text-align:center;
+/* ---------- Ligne épreuve sous le bandeau ---------- */
+.epreuve-info{
+  text-align:center;color:var(--muted);font-style:italic;
+  font-size:clamp(.95rem,2vw,1.15rem);
+  padding:.5rem 0 0;
 }
-.titlebox h1{
-  font-family:'STIX Two Text','EB Garamond',Georgia,serif;
-  color:var(--blue);                 /* sections/titres en bleu */
-  font-weight:700;
-  font-size:clamp(1.5rem,3.4vw,2.4rem);
-}
-.titlebox .epreuve-info{color:var(--muted);font-style:italic;font-size:.95rem;margin-top:.25rem}
 
 /* ---------- Horloge : au centre d'un tcolorbox « théorème » ---------- */
 main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
@@ -253,7 +241,6 @@ footer{
 @media (max-width:700px){
   body{padding:0 1rem 1rem}
   .clock{font-size:clamp(4.5rem,20vw,10rem)}
-  .titlebox{width:96%}
 }
 @media (orientation:portrait) and (max-height:600px){
   .modules{display:none !important} /* on priorise l'horloge sur petits écrans */
@@ -264,15 +251,10 @@ footer{
 
 <!-- ===== En-tête fancyhdr : \lhead{\Titre} rouge — \rhead{HDO Terrien} ===== -->
 <header class="fancy">
-  <span class="lhead" id="lheadTitle">Horloge d'épreuve</span>
+  <span class="lhead">Épreuve en cours — Durée impartie</span>
   <span class="rhead">HDO Terrien</span>
 </header>
-
-<!-- ===== Page de titre : \MyTitle (tcolorbox jaune/cyan, arc 6mm, ombre) ===== -->
-<section class="titlebox">
-  <h1>Épreuve en cours — Durée impartie</h1>
-  <div class="epreuve-info" id="epreuveInfo">Surveillez votre copie et votre temps.</div>
-</section>
+<p class="epreuve-info" id="epreuveInfo">Surveillez votre copie et votre temps.</p>
 
 <main>
   <!-- Horloge dans un tcolorbox « théorème » (fond myyellow, cadre mycyan) -->
@@ -354,7 +336,6 @@ footer{
 
   <fieldset>
     <legend>Texte d'en-tête (optionnel)</legend>
-    <label>Titre affiché en haut à gauche : <input type="text" id="inpTitre" placeholder="ex. : Mathématiques — spécialité"></label>
     <label>Épreuve affichée : <input type="text" id="inpEpreuve" placeholder="ex. : Mathématiques — spécialité"></label>
   </fieldset>
 </aside>
@@ -373,7 +354,6 @@ const DEFAULTS = {
   showEntete: false,
   showConsignes: false,
   consignesText: '',
-  titre: 'Horloge d\'épreuve',
   epreuve: ''
 };
 
@@ -403,8 +383,7 @@ const el = {
   optSec: $('optSec'), inpStart: $('inpStart'), inpEnd: $('inpEnd'),
   optEntete: $('optEntete'), optConsignes: $('optConsignes'),
   inpConsignes: $('inpConsignes'), quickBtns: $('quickBtns'),
-  inpTitre: $('inpTitre'), inpEpreuve: $('inpEpreuve'),
-  lheadTitle: $('lheadTitle'), epreuveInfo: $('epreuveInfo')
+  inpEpreuve: $('inpEpreuve'), epreuveInfo: $('epreuveInfo')
 };
 
 /* ============================================================
@@ -432,7 +411,6 @@ function applyPrefs(){
   el.optEntete.checked = prefs.showEntete;
   el.optConsignes.checked = prefs.showConsignes;
   el.inpConsignes.value = prefs.consignesText;
-  el.inpTitre.value = prefs.titre;
   el.inpEpreuve.value = prefs.epreuve;
 
   el.modEntete.hidden = !prefs.showEntete;
@@ -443,7 +421,6 @@ function applyPrefs(){
   el.tStart.textContent = prefs.start ? prefs.start.replace(':', 'h') : '—';
   el.tEnd.textContent   = prefs.end   ? prefs.end.replace(':', 'h')   : '—';
 
-  el.lheadTitle.textContent = prefs.titre || 'Horloge d\'épreuve';
   el.epreuveInfo.textContent = prefs.epreuve
     ? 'Épreuve : ' + prefs.epreuve
     : 'Surveillez votre copie et votre temps.';
@@ -481,7 +458,6 @@ bind(el.inpEnd, 'end');
 bind(el.optEntete, 'showEntete', c => c.checked);
 bind(el.optConsignes, 'showConsignes', c => c.checked);
 bind(el.inpConsignes, 'consignesText');
-bind(el.inpTitre, 'titre');
 bind(el.inpEpreuve, 'epreuve');
 
 /* ----- Mode clair / sombre ----- */
